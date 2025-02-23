@@ -1,0 +1,8 @@
+{
+  "name": "ndbw-denoffi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "deno run deno.bench.ts --allow-ffi"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "napi-denoffi-bunffi-wasm",
+  "private": true,
+  "workspaces": [
+    "rust/napi-package",
+    "rust/wasm-pkg",
+    "ndbw-bun",
+    "ndbw-deno",
+    "ndbw-node"
+  ],
+  "scripts": {
+    "wasm": "wasm-pack build ./rust/wasm-package --out-dir ../wasm-pkg --target web --release"
+  }
+}

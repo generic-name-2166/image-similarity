@@ -1,0 +1,35 @@
+__constant sampler_t sampler_const =
+        CLK_NORMALIZED_COORDS_FALSE |
+        CLK_ADDRESS_NONE |
+        CLK_FILTER_NEAREST;
+
+// No trailing commas
+__kernel void into_luma(
+    read_only image2d_t input_image,
+    write_only image2d_t output_image
+) {
+    const float SRGB_LUMA_R = 2126;
+    const float SRGB_LUMA_G = 7152;
+    const float SRGB_LUMA_B = 722;
+    const float SRGB_LUMA_DIV = 10000; 
+    
+    int2 coord = (int2)(get_global_id(0), get_global_id(1));
+
+    uint4 pixel = read_imageui(input_image, sampler_const, coord);
+    // That's how image crate does this
+    // https://github.com/image-rs/image/blob/main/src/color.rs#L535 
+    // uint l = (
+    //    SRGB_LUMA_R * pixel.r +
+    //    SRGB_LUMA_G * pixel.g +
+    //    SRGB_LUMA_B * pixel.b
+    // );
+    uint luma = (uint)(mad(
+        SRGB_LUMA_R, (float)pixel.r, 
+        mad(
+            SRGB_LUMA_G, (float)pixel.g,
+            SRGB_LUMA_B * (float)pixel.b
+        )
+    ) / SRGB_LUMA_DIV);
+
+    write_imageui(output_image, coord, luma);
+}
